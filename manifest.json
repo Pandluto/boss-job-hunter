@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "pandluto.boss-job-hunter",
   "name": "Boss Job Hunter (Universal)",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Universal BOSS Zhipin job screening, custom JD batch evaluation (DeepSeek / PI models), SQLite dedup ledger, and Human-in-the-Loop paced application assistant for any major, industry, or career level.",
   "i18n": {
     "en": {
