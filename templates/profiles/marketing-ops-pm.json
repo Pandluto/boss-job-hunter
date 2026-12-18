@@ -1,0 +1,43 @@
+{
+  "id": "marketing-ops-pm",
+  "name": "市场 / 品牌 / 新媒体运营 / 产品",
+  "description": "适合新闻传播、市场营销、工商管理、人文社科及跨专业求职者的运营、品牌、增长、内容与产品岗。",
+  "profile": {
+    "profileConfigured": false,
+    "profileName": "市场运营与产品画像",
+    "candidateStatus": "student_grad",
+    "candidateCohort": "27",
+    "candidateEducation": "本科",
+    "candidateYearsExp": 0,
+    "maxRequiredYearsExp": 2,
+    "candidateSummary": "【请替换为你的真实简历：专业/学历、新媒体/社群/活动/品牌/产品实习、作品集或操盘过的真实账号/活动案例、常用工具】",
+    "citiesPriority": ["上海", "杭州", "北京", "广州", "成都"],
+    "tracks": [
+      "品牌策划 / 市场推广 / 公关活动",
+      "新媒体运营 / 内容运营 / 社群与用户运营",
+      "互联网产品经理 / 电商运营 / 商业化支持"
+    ],
+    "customJdMustHave": [
+      "有明确内容/活动/产品方法论，而非纯客服或纯电销话务",
+      "接受应届生或初级岗位"
+    ],
+    "customJdRejectKeywords": ["电话销售", "电销", "地推", "客服专员", "主播带货", "房产经纪", "网约车"],
+    "customRiskKeywords": ["大小周", "单休", "无底薪", "纯提成"],
+    "companyPreference": "优先品牌方甲方、消费品/互联网/文娱公司，避开无底薪纯提成团队。",
+    "allowProxy": false,
+    "jobMode": "mix",
+    "formalRatio": 7,
+    "internRatio": 3,
+    "fulltimeSalaryMinK": 7,
+    "fulltimeSalaryMaxK": 16,
+    "fulltimeLowerBoundHardMaxK": 0,
+    "internDailyMinYuan": 120,
+    "citySalaryOverrides": {},
+    "minBossActivity": "week",
+    "greetingStyle": "自然有网感但不油腻，用 1 句话点出最契合的真实运营/策划项目与作品集亮点。",
+    "searchPresets": [
+      { "label": "杭州-新媒体运营", "city": "杭州", "query": "新媒体运营", "experience": "经验不限", "salary": "5-10K" },
+      { "label": "上海-品牌策划", "city": "上海", "query": "品牌策划", "experience": "在校/应届", "salary": "10-20K" }
+    ]
+  }
+}

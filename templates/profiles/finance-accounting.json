@@ -1,0 +1,43 @@
+{
+  "id": "finance-accounting",
+  "name": "金融 / 财务 / 审计 / 商业分析",
+  "description": "适合会计、财务管理、金融学、经济学、统计学等专业的财务分析、审计、税务、风控或商分岗。",
+  "profile": {
+    "profileConfigured": false,
+    "profileName": "金融与财务分析画像",
+    "candidateStatus": "student_grad",
+    "candidateCohort": "27",
+    "candidateEducation": "硕士",
+    "candidateYearsExp": 0,
+    "maxRequiredYearsExp": 2,
+    "candidateSummary": "【请替换为你的真实简历：专业/学历、CPA/CFA/初级会计等证书进展、券商/会计所/企业财务实习、Excel/SQL/Python/财务建模经历】",
+    "citiesPriority": ["北京", "上海", "深圳", "广州"],
+    "tracks": [
+      "财务分析 / FP&A / 经营分析",
+      "审计 / 税务 / 内控合规",
+      "商业分析 / 行业研究 / 风险管理"
+    ],
+    "customJdMustHave": [
+      "岗位职责偏向财务分析、预算、报表、内控或商业分析，而非纯拉新销售",
+      "支持应届生/管培生或初级岗位培养"
+    ],
+    "customJdRejectKeywords": ["电销", "电话销售", "保险代理人", "地推", "陌拜", "拉新", "贷款销售"],
+    "customRiskKeywords": ["常驻外地", "高频出差", "无责底薪"],
+    "companyPreference": "优先实体龙头企业财务部、外企、国央企、知名会计师事务所或正规金融机构。",
+    "allowProxy": false,
+    "jobMode": "formal_only",
+    "formalRatio": 1,
+    "internRatio": 0,
+    "fulltimeSalaryMinK": 8,
+    "fulltimeSalaryMaxK": 20,
+    "fulltimeLowerBoundHardMaxK": 0,
+    "internDailyMinYuan": 120,
+    "citySalaryOverrides": {},
+    "minBossActivity": "month",
+    "greetingStyle": "稳重清晰，突出专业背景、证书进度及财务/数据分析实习经验。",
+    "searchPresets": [
+      { "label": "上海-财务分析-正式", "city": "上海", "query": "财务分析", "experience": "在校/应届", "salary": "10-20K" },
+      { "label": "北京-商业分析-正式", "city": "北京", "query": "商业分析", "experience": "经验不限", "salary": "10-20K" }
+    ]
+  }
+}

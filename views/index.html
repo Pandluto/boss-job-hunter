@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="pi-plugin-chrome" content="v2" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOSS 岗位筛选助手（通用版）</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #1f2430;
+      --border: #2a3040;
+      --text: #e8ecf4;
+      --muted: #8f9bb3;
+      --accent: #00b8a9;
+      --accent-soft: rgba(0, 184, 169, 0.14);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+      --blue: #60a5fa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding-top: var(--pi-plugin-titlebar-height, 0px);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 16px 20px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title h1 { margin: 0; font-size: 18px; font-weight: 650; }
+    .title p { margin: 2px 0 0; color: var(--muted); font-size: 12px; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #06211f;
+      font-weight: 600;
+    }
+    button.danger { border-color: rgba(248, 113, 113, 0.5); color: var(--danger); }
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .nav-tab {
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .nav-tab.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 650;
+    }
+    .view-section { display: none; flex-direction: column; gap: 14px; }
+    .view-section.active { display: flex; }
+    .banner {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fecaca;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .banner.warn {
+      border-color: rgba(251, 191, 36, 0.45);
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+    }
+    .banner.show { display: flex; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .card .label { color: var(--muted); font-size: 11px; }
+    .card .val { margin-top: 4px; font-size: 20px; font-weight: 700; }
+    .card .sub { margin-top: 2px; font-size: 11px; color: var(--muted); }
+    .bar-bg { height: 6px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.25s ease; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .form-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.span-2 { grid-column: span 2; }
+    .field.span-3 { grid-column: span 3; }
+    .field.span-4 { grid-column: span 4; }
+    .field label { font-size: 11px; color: var(--muted); }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-size: 12px;
+      outline: none;
+      font-family: inherit;
+    }
+    textarea { min-height: 82px; resize: vertical; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--muted); font-weight: 500; font-size: 11px; }
+    .pill { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+    .pill.applied { background: rgba(52, 211, 153, 0.16); color: var(--ok); }
+    .pill.shortlisted { background: rgba(96, 165, 250, 0.16); color: var(--blue); }
+    .pill.new { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .pill.uncertain, .pill.applying { background: rgba(251, 146, 60, 0.18); color: #fb923c; }
+    .pill.skipped { background: rgba(143, 155, 179, 0.14); color: var(--muted); }
+    .pill.captcha_blocked, .pill.failed { background: rgba(248, 113, 113, 0.16); color: var(--danger); }
+    .tag-mini {
+      display: inline-block; padding: 0 5px; margin-right: 4px; border-radius: 4px;
+      font-size: 10px; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+    }
+    .tag-mini.formal { color: var(--blue); border-color: rgba(96, 165, 250, 0.35); }
+    .tag-mini.intern { color: var(--warn); border-color: rgba(251, 191, 36, 0.35); }
+    .tag-mini.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); }
+    .tag-mini.warn { color: #fb923c; border-color: rgba(251, 146, 60, 0.4); }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px; color: var(--muted); word-break: break-all;
+      background: var(--surface-2); padding: 8px 10px; border-radius: 7px; border: 1px solid var(--border);
+    }
+    .toast { font-size: 12px; color: var(--accent); min-height: 18px; }
+    @media (max-width: 860px) {
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-2, .form-grid, .form-grid-4 { grid-template-columns: 1fr; }
+      .field.span-2, .field.span-3, .field.span-4 { grid-column: span 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">
+        <h1>BOSS 岗位筛选助手 · 通用跨专业版</h1>
+        <p id="dbLine">正在加载 SQLite 状态...</p>
+      </div>
+      <div class="actions">
+        <button id="btnRefresh">刷新</button>
+        <button id="btnTest">测试 AI 连通</button>
+        <button id="btnJudge" class="primary">批量判单 (25条)</button>
+        <button id="btnExport">复制日报 Markdown</button>
+      </div>
+    </div>
+
+    <div id="setupBanner" class="banner warn">
+      <span>首次使用：尚未填写你的简历画像与目标岗位方向。请先切到「求职画像与 JD 规则」填写或加载行业模板。</span>
+      <button id="btnGoProfile" class="primary">去配置画像</button>
+    </div>
+
+    <div id="blockBanner" class="banner">
+      <span id="blockMsg">今日已触发风控/上限熔断，已暂停分发新岗位。</span>
+      <button id="btnResetBlock" class="danger">我已手动确认正常，解除今日熔断</button>
+    </div>
+
+    <div class="toast" id="statusLine"></div>
+
+    <div class="nav-tabs" id="navTabs">
+      <span class="nav-tab active" data-view="dashboard">概览与岗位台账</span>
+      <span class="nav-tab" data-view="profile">求职画像与 JD 规则（任意专业）</span>
+      <span class="nav-tab" data-view="settings">搜索构建与风控设置</span>
+    </div>
+
+    <!-- VIEW 1: DASHBOARD -->
+    <div id="view-dashboard" class="view-section active">
+      <div class="cards">
+        <div class="card">
+          <div class="label">今日已投 / 上限</div>
+          <div class="val" id="cApplied">- / -</div>
+          <div class="sub" id="cAppliedSub">-</div>
+          <div class="bar-bg"><div class="bar-fill" id="cBar" style="width:0%"></div></div>
+        </div>
+        <div class="card">
+          <div class="label">待投高分队列</div>
+          <div class="val" id="cShortlisted">-</div>
+          <div class="sub">AI 判单通过</div>
+        </div>
+        <div class="card">
+          <div class="label">待判单 (new)</div>
+          <div class="val" id="cNew">-</div>
+          <div class="sub">已入库待批量评分</div>
+        </div>
+        <div class="card">
+          <div class="label">已跳过 / 预筛排除</div>
+          <div class="val" id="cSkipped">-</div>
+          <div class="sub">命中你的硬规则或低分</div>
+        </div>
+        <div class="card">
+          <div class="label">累计去重库总量</div>
+          <div class="val" id="cTotal">-</div>
+          <div class="sub" id="cCities">-</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>
+          <span>SQLite 岗位明细</span>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div class="tabs" id="typeTabs">
+              <span class="tab active" data-type="">全部类型</span>
+              <span class="tab" data-type="formal">正式</span>
+              <span class="tab" data-type="intern">实习</span>
+            </div>
+            <div class="tabs" id="filterTabs">
+              <span class="tab active" data-st="">全部</span>
+              <span class="tab" data-st="shortlisted">待投高分</span>
+              <span class="tab" data-st="uncertain">待核实</span>
+              <span class="tab" data-st="applied">已投递</span>
+              <span class="tab" data-st="new">待判单</span>
+              <span class="tab" data-st="skipped">已跳过</span>
+            </div>
+          </div>
+        </h2>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>状态</th>
+                <th>分</th>
+                <th>城市</th>
+                <th>公司 / 岗位</th>
+                <th>薪资 / 活跃</th>
+                <th>方向与判单理由</th>
+              </tr>
+            </thead>
+            <tbody id="jobTbody">
+              <tr><td colspan="6" style="color:var(--muted)">加载中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 2: UNIVERSAL PROFILE & JD RULES -->
+    <div id="view-profile" class="view-section">
+      <div class="panel">
+        <h2>
+          <span>1. 快速载入行业起点模板（可选）</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <select id="pTemplate" style="width:280px;"></select>
+            <button id="btnLoadTemplate">载入该模板</button>
+          </div>
+        </h2>
+        <div style="color:var(--muted);font-size:12px;">
+          模板只提供该行业的常见岗位方向、雷区词与薪资起点；载入后请把下方「简历核心摘要」替换为你自己的真实经历，并按你的个人要求微调 JD 条件后点击保存。
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>
+          <span>2. 我的求职画像与自定义 JD 筛选规则</span>
+          <button id="btnSaveProfile" class="primary">保存画像与规则</button>
+        </h2>
+        <div class="form-grid-4">
+          <div class="field">
+            <label>画像名称</label>
+            <input id="pName" type="text" placeholder="如：27届金融财务求职" />
+          </div>
+          <div class="field">
+            <label>求职身份</label>
+            <select id="pStatus">
+              <option value="student_grad">在校生 / 应届校招</option>
+              <option value="experienced">社招 / 在职跳槽</option>
+              <option value="any">不限（校招社招都看）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>本人最高学历</label>
+            <select id="pEdu">
+              <option value="大专">大专</option>
+              <option value="本科">本科</option>
+              <option value="硕士">硕士</option>
+              <option value="博士">博士</option>
+              <option value="不限">不限</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>毕业届别（如 27；社招留空）</label>
+            <input id="pCohort" type="text" placeholder="如 27 / 28，社招留空" />
+          </div>
+
+          <div class="field">
+            <label>工作年限（应届填 0）</label>
+            <input id="pYears" type="number" min="0" max="30" />
+          </div>
+          <div class="field">
+            <label>允许最高年限门槛（-1 自动）</label>
+            <input id="pMaxYears" type="number" min="-1" max="30" />
+          </div>
+          <div class="field">
+            <label>投递模式</label>
+            <select id="pJobMode">
+              <option value="formal_only">仅投正式/全职/校招</option>
+              <option value="intern_only">仅投实习岗</option>
+              <option value="mix">自定义比例混投</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>混投比例（正式 : 实习，仅混投生效）</label>
+            <div style="display:flex;gap:6px;">
+              <input id="pFormalRatio" type="number" min="0" max="20" placeholder="正式" />
+              <input id="pInternRatio" type="number" min="0" max="20" placeholder="实习" />
+            </div>
+          </div>
+
+          <div class="field span-4">
+            <label>简历核心摘要（AI 判单与逐字引文核验的唯一依据，切勿留占位符）</label>
+            <textarea id="pSummary" placeholder="填写你的学校/专业、核心实习或工作经历、代表项目、掌握工具/证书等真实信息..."></textarea>
+          </div>
+
+          <div class="field span-2">
+            <label>目标城市（按优先级逗号分隔，留空表示不限）</label>
+            <input id="pCities" type="text" placeholder="如：北京, 上海, 杭州, 成都" />
+          </div>
+          <div class="field span-2">
+            <label>目标岗位方向（每行一条或逗号分隔）</label>
+            <textarea id="pTracks" style="min-height:56px;" placeholder="如：财务分析 / 经营分析&#10;审计 / 税务合规"></textarea>
+          </div>
+
+          <div class="field span-2">
+            <label>我的 JD 必看 / 加分条件（每行一条）</label>
+            <textarea id="pMustHave" style="min-height:66px;" placeholder="如：&#10;接受应届生培养&#10;偏业务分析而非纯销售"></textarea>
+          </div>
+          <div class="field span-2">
+            <label>硬排除雷区关键词（命中标题/公司/JD 直接跳过，逗号或换行分隔）</label>
+            <textarea id="pReject" style="min-height:66px;" placeholder="如：电销, 电话销售, 地推, 驻场, 夜班"></textarea>
+          </div>
+
+          <div class="field">
+            <label>正式月薪最低（K，0=不限）</label>
+            <input id="pMinK" type="number" min="0" max="200" />
+          </div>
+          <div class="field">
+            <label>正式月薪期望上限（K，0=不限）</label>
+            <input id="pMaxK" type="number" min="0" max="300" />
+          </div>
+          <div class="field">
+            <label>月薪下限硬封顶（K，0=不封顶）</label>
+            <input id="pHardMaxK" type="number" min="0" max="300" />
+          </div>
+          <div class="field">
+            <label>实习最低日薪（元/天，0=不限）</label>
+            <input id="pInternMin" type="number" min="0" max="2000" />
+          </div>
+
+          <div class="field">
+            <label>Boss 最低活跃度</label>
+            <select id="pActivity">
+              <option value="all">不限</option>
+              <option value="month">本月活跃及以上</option>
+              <option value="week">本周活跃及以上</option>
+              <option value="3days">3日内活跃及以上</option>
+              <option value="today">今日活跃及以上</option>
+              <option value="online">仅在线/刚刚活跃</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>猎头 / 代招 / 外包处理</label>
+            <select id="pAllowProxy">
+              <option value="false">自动排除猎头/外包/代招（推荐）</option>
+              <option value="true">允许猎头/代招岗位</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label>公司类型与规模偏好</label>
+            <input id="pCompanyPref" type="text" placeholder="如：优先中厂/外企/实体龙头企业" />
+          </div>
+
+          <div class="field span-4">
+            <label>自定义招呼语风格（仍受防幻觉校验约束）</label>
+            <input id="pGreetingStyle" type="text" placeholder="如：简洁真诚，点出与岗位 JD 最匹配的一段真实经历" />
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VIEW 3: SEARCH BUILDER & RISK SETTINGS -->
+    <div id="view-settings" class="view-section">
+      <div class="grid-2">
+        <div class="panel">
+          <h2>
+            <span>BOSS 搜索链接生成器（45+ 城市内置）</span>
+            <button id="btnBuildSearch" class="primary">生成搜索链接</button>
+          </h2>
+          <div class="form-grid">
+            <div class="field">
+              <label>目标城市</label>
+              <select id="sCity"></select>
+            </div>
+            <div class="field span-2">
+              <label>岗位搜索关键词</label>
+              <input id="sQuery" type="text" placeholder="如：财务分析 / UI设计 / 机械结构 / 后端开发" />
+            </div>
+            <div class="field">
+              <label>经验筛选（单选）</label>
+              <select id="sExp"></select>
+            </div>
+            <div class="field">
+              <label>薪资档位</label>
+              <select id="sSalary"></select>
+            </div>
+            <div class="field">
+              <label>学历筛选</label>
+              <select id="sDegree"></select>
+            </div>
+            <div class="field span-3">
+              <label>生成的官方搜索 URL 与 CLI 一键写入命令</label>
+              <div class="mono" id="sResultUrl">点击「生成搜索链接」查看结果...</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2>
+            <span>防风控节奏与 AI 引擎设置</span>
+            <button id="btnSaveSettings" class="primary">保存设置</button>
+          </h2>
+          <div class="form-grid">
+            <div class="field">
+              <label>每日随机上限最小</label>
+              <input id="fCapMin" type="number" min="1" max="100" />
+            </div>
+            <div class="field">
+              <label>每日随机上限最大</label>
+              <input id="fCapMax" type="number" min="1" max="100" />
+            </div>
+            <div class="field">
+              <label>判单模型</label>
+              <input id="fModel" type="text" placeholder="deepseek-flash" />
+            </div>
+            <div class="field">
+              <label>最小间隔 (秒)</label>
+              <input id="fMin" type="number" min="5" max="120" />
+            </div>
+            <div class="field">
+              <label>最大间隔 (秒)</label>
+              <input id="fMax" type="number" min="8" max="180" />
+            </div>
+            <div class="field">
+              <label>判单模式</label>
+              <select id="fMode">
+                <option value="auto">auto（优先 API，回退 PI 模型）</option>
+                <option value="deepseek_api">deepseek_api（直连）</option>
+                <option value="pi_model">pi_model（PI-Desktop 模型）</option>
+              </select>
+            </div>
+            <div class="field span-3">
+              <label>DeepSeek API Key（可选；留空走 PI 模型或 CLI 环境变量 DEEPSEEK_API_KEY）</label>
+              <input id="fApiKey" type="password" placeholder="已配置则留空不覆盖" />
+            </div>
+            <div class="field span-3">
+              <label>CLI 快捷命令</label>
+              <div class="mono" id="cliSnippet">node bin/boss-cli.mjs judge --limit 25</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const bridge = window.pluginBridge;
+    let state = null;
+    let activeFilter = "";
+    let activeType = "";
+    let dictsFilled = false;
+
+    function setMsg(text, isErr = false) {
+      const el = document.getElementById("statusLine");
+      el.textContent = text || "";
+      el.style.color = isErr ? "var(--danger)" : "var(--accent)";
+    }
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+    }
+    function switchView(name) {
+      document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.view === name));
+      document.querySelectorAll(".view-section").forEach(s => s.classList.toggle("active", s.id === `view-${name}`));
+    }
+    function fillSelect(id, options) {
+      const el = document.getElementById(id);
+      el.innerHTML = options.map(o => `<option value="${esc(o)}">${esc(o)}</option>`).join("");
+    }
+
+    function render() {
+      if (!state) return;
+      const { stats, config, settings, templates, dictionaries, jobs, cliPath } = state;
+      document.getElementById("dbLine").textContent = `画像: ${stats.profileName}  |  模式: ${stats.mixRatio}  |  SQLite: ${stats.dbPath}`;
+      document.getElementById("setupBanner").classList.toggle("show", !stats.profileConfigured);
+
+      document.getElementById("cApplied").textContent = `${stats.todayApplied} / ${stats.dailyCap}`;
+      const llmCost = stats.llmToday ? ` · AI ¥${Number(stats.llmToday.costRmb || 0).toFixed(4)} (${stats.llmToday.calls || 0}次)` : "";
+      document.getElementById("cAppliedSub").textContent = `预占/待核实 ${stats.todayReserved || 0} · 剩余 ${stats.remainingQuota ?? "-"}${llmCost}`;
+      const pct = Math.min(100, Math.round(((stats.todayApplied + (stats.todayReserved || 0)) / Math.max(1, stats.dailyCap)) * 100));
+      document.getElementById("cBar").style.width = `${pct}%`;
+      document.getElementById("cShortlisted").textContent = stats.counts.shortlisted;
+      document.getElementById("cNew").textContent = stats.counts.new;
+      document.getElementById("cSkipped").textContent = stats.counts.skipped;
+      document.getElementById("cTotal").textContent = stats.counts.total;
+      document.getElementById("cCities").textContent = ((stats.byCityApplied || []).map(c => `${c.city || "?"}:${c.cnt}`).join(" · ") || "暂无已投")
+        + ` ｜ 正式 ${stats.mixApplied.formal}/${stats.mixTargets.formal} · 实习 ${stats.mixApplied.intern}/${stats.mixTargets.intern}`;
+
+      const banner = document.getElementById("blockBanner");
+      if (stats.captchaStopped || stats.limitReached || (stats.uncertainStreak || 0) >= 3) {
+        banner.classList.add("show");
+        document.getElementById("blockMsg").textContent = stats.captchaStopped
+          ? `已触发验证码/风控熔断（${stats.lastEvent}），自动投递已暂停。`
+          : stats.limitReached
+            ? `已达平台/每日上限（${stats.lastEvent}），自动投递已暂停。`
+            : `连续 ${stats.uncertainStreak} 笔未拿到发送确认回执，已暂停投递，请先在 BOSS 聊天核实。`;
+      } else {
+        banner.classList.remove("show");
+      }
+
+      if (!dictsFilled && templates && dictionaries) {
+        document.getElementById("pTemplate").innerHTML = templates.map(t => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join("");
+        fillSelect("sCity", dictionaries.cities);
+        fillSelect("sExp", dictionaries.experiences);
+        fillSelect("sSalary", dictionaries.salaries);
+        fillSelect("sDegree", dictionaries.degrees);
+        dictsFilled = true;
+      }
+
+      // Fill profile editor
+      document.getElementById("pName").value = config.profileName || "";
+      document.getElementById("pStatus").value = config.candidateStatus || "student_grad";
+      document.getElementById("pEdu").value = config.candidateEducation || "本科";
+      document.getElementById("pCohort").value = config.candidateCohort || "";
+      document.getElementById("pYears").value = config.candidateYearsExp ?? 0;
+      document.getElementById("pMaxYears").value = config.maxRequiredYearsExp ?? -1;
+      document.getElementById("pJobMode").value = config.jobMode || "formal_only";
+      document.getElementById("pFormalRatio").value = config.formalRatio ?? 6;
+      document.getElementById("pInternRatio").value = config.internRatio ?? 4;
+      document.getElementById("pSummary").value = config.candidateSummary || "";
+      document.getElementById("pCities").value = (config.citiesPriority || []).join(", ");
+      document.getElementById("pTracks").value = (config.tracks || []).join("\n");
+      document.getElementById("pMustHave").value = (config.customJdMustHave || []).join("\n");
+      document.getElementById("pReject").value = (config.customJdRejectKeywords || []).join(", ");
+      document.getElementById("pMinK").value = config.fulltimeSalaryMinK ?? 0;
+      document.getElementById("pMaxK").value = config.fulltimeSalaryMaxK ?? 0;
+      document.getElementById("pHardMaxK").value = config.fulltimeLowerBoundHardMaxK ?? 0;
+      document.getElementById("pInternMin").value = config.internDailyMinYuan ?? 0;
+      document.getElementById("pActivity").value = config.minBossActivity || "month";
+      document.getElementById("pAllowProxy").value = String(Boolean(config.allowProxy));
+      document.getElementById("pCompanyPref").value = config.companyPreference || "";
+      document.getElementById("pGreetingStyle").value = config.greetingStyle || "";
+
+      // Fill settings
+      document.getElementById("fCapMin").value = settings.dailyCapMin;
+      document.getElementById("fCapMax").value = settings.dailyCapMax;
+      document.getElementById("fMin").value = settings.delayMinSec;
+      document.getElementById("fMax").value = settings.delayMaxSec;
+      document.getElementById("fModel").value = settings.deepseekModel;
+      document.getElementById("fMode").value = settings.judgeMode;
+      document.getElementById("fApiKey").placeholder = settings.hasPluginApiKey
+        ? "已保存插件 Key（留空保持不变）"
+        : "未填；可走 PI-Desktop 模型，或让 CLI 读环境变量 DEEPSEEK_API_KEY";
+      document.getElementById("cliSnippet").textContent = `node "${cliPath}" judge --limit 25`;
+
+      const filtered = jobs.filter(j => {
+        if (activeFilter && j.status !== activeFilter) return false;
+        if (activeType === "intern" && j.job_type !== "intern") return false;
+        if (activeType === "formal" && j.job_type === "intern") return false;
+        return true;
+      });
+      const tbody = document.getElementById("jobTbody");
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="color:var(--muted)">该分类下暂无记录</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filtered.map(j => {
+        const typeBadge = j.job_type === "intern"
+          ? `<span class="tag-mini intern">实习</span>`
+          : `<span class="tag-mini formal">正式</span>`;
+        const quoteBadge = j.jd_quote
+          ? (j.quote_verified ? `<span class="tag-mini ok">引文已核</span>` : `<span class="tag-mini warn">引文待核</span>`)
+          : "";
+        const warnLine = j.greeting_warning ? `<br/><span style="color:#fb923c;font-size:11px;">⚠ ${esc(j.greeting_warning)}</span>` : "";
+        return `
+        <tr>
+          <td><span class="pill ${esc(j.status)}">${esc(j.status)}</span></td>
+          <td><b>${j.llm_score || "-"}</b></td>
+          <td>${esc(j.city || "-")}</td>
+          <td>${typeBadge}<b>${esc(j.company)}</b><br/><span style="color:var(--muted)">${esc(j.title)}</span></td>
+          <td>${esc(j.salary_text || "-")}<br/><span style="color:var(--muted)">${esc(j.boss_active || "")}</span></td>
+          <td>${quoteBadge}<span style="color:var(--accent)">${esc(j.llm_track || "")}</span> ${esc(j.llm_reason || j.result_note || "")}${warnLine}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    async function load() {
+      const res = await bridge.invoke("boss.state");
+      if (!res?.ok) { setMsg(res?.message || "加载失败", true); return; }
+      state = res;
+      render();
+    }
+
+    document.getElementById("navTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".nav-tab");
+      if (tab) switchView(tab.dataset.view);
+    });
+    document.getElementById("btnGoProfile").onclick = () => switchView("profile");
+
+    document.getElementById("filterTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".tab");
+      if (!tab) return;
+      document.querySelectorAll("#filterTabs .tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeFilter = tab.dataset.st || "";
+      render();
+    });
+    document.getElementById("typeTabs").addEventListener("click", (e) => {
+      const tab = e.target.closest(".tab");
+      if (!tab) return;
+      document.querySelectorAll("#typeTabs .tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeType = tab.dataset.type || "";
+      render();
+    });
+
+    document.getElementById("btnRefresh").onclick = async () => { setMsg("刷新中..."); await load(); setMsg("已刷新"); };
+    document.getElementById("btnLoadTemplate").onclick = async () => {
+      const templateId = document.getElementById("pTemplate").value;
+      const res = await bridge.invoke("boss.applyTemplate", { templateId });
+      if (res?.ok) { state = res; render(); setMsg("已载入行业模板，请替换「简历核心摘要」为你的真实经历并点击保存"); }
+      else setMsg(res?.message || "载入失败", true);
+    };
+    document.getElementById("btnSaveProfile").onclick = async () => {
+      const summary = document.getElementById("pSummary").value.trim();
+      const tracks = document.getElementById("pTracks").value.trim();
+      const res = await bridge.invoke("boss.saveProfile", {
+        profileConfigured: Boolean(summary.length >= 10 && tracks.length > 0 && !summary.includes("【请替换为")),
+        profileName: document.getElementById("pName").value.trim(),
+        candidateStatus: document.getElementById("pStatus").value,
+        candidateEducation: document.getElementById("pEdu").value,
+        candidateCohort: document.getElementById("pCohort").value.trim(),
+        candidateYearsExp: Number(document.getElementById("pYears").value) || 0,
+        maxRequiredYearsExp: Number(document.getElementById("pMaxYears").value),
+        jobMode: document.getElementById("pJobMode").value,
+        formalRatio: Number(document.getElementById("pFormalRatio").value),
+        internRatio: Number(document.getElementById("pInternRatio").value),
+        candidateSummary: summary,
+        citiesPriority: document.getElementById("pCities").value,
+        tracks,
+        customJdMustHave: document.getElementById("pMustHave").value,
+        customJdRejectKeywords: document.getElementById("pReject").value,
+        fulltimeSalaryMinK: Number(document.getElementById("pMinK").value) || 0,
+        fulltimeSalaryMaxK: Number(document.getElementById("pMaxK").value) || 0,
+        fulltimeLowerBoundHardMaxK: Number(document.getElementById("pHardMaxK").value) || 0,
+        internDailyMinYuan: Number(document.getElementById("pInternMin").value) || 0,
+        minBossActivity: document.getElementById("pActivity").value,
+        allowProxy: document.getElementById("pAllowProxy").value === "true",
+        companyPreference: document.getElementById("pCompanyPref").value.trim(),
+        greetingStyle: document.getElementById("pGreetingStyle").value.trim()
+      });
+      if (res?.ok) { state = res; render(); setMsg("求职画像与 JD 规则已保存到本地 SQLite"); }
+      else setMsg(res?.message || "保存失败", true);
+    };
+    document.getElementById("btnBuildSearch").onclick = async () => {
+      const p = {
+        city: document.getElementById("sCity").value,
+        query: document.getElementById("sQuery").value.trim(),
+        experience: document.getElementById("sExp").value,
+        salary: document.getElementById("sSalary").value,
+        degree: document.getElementById("sDegree").value
+      };
+      const res = await bridge.invoke("boss.buildSearchUrl", p);
+      if (res?.ok) {
+        const cliCmd = `node "${state.cliPath}" build-search --city "${p.city}" --query "${p.query}"${p.experience && p.experience !== "不限" ? ` --exp "${p.experience}"` : ""}${p.salary && p.salary !== "不限" ? ` --salary "${p.salary}"` : ""}${p.degree && p.degree !== "不限" ? ` --degree "${p.degree}"` : ""} --write`;
+        document.getElementById("sResultUrl").textContent = `URL:\n${res.url}\n\n一键写入 search-request.json:\n${cliCmd}`;
+        setMsg("已生成官方搜索链接");
+      }
+    };
+    document.getElementById("btnSaveSettings").onclick = async () => {
+      const res = await bridge.invoke("boss.saveSettings", {
+        dailyCapMode: "random",
+        dailyCapMin: Number(document.getElementById("fCapMin").value),
+        dailyCapMax: Number(document.getElementById("fCapMax").value),
+        delayMinSec: Number(document.getElementById("fMin").value),
+        delayMaxSec: Number(document.getElementById("fMax").value),
+        deepseekModel: document.getElementById("fModel").value,
+        judgeMode: document.getElementById("fMode").value,
+        deepseekApiKey: document.getElementById("fApiKey").value
+      });
+      if (res?.ok) { state = res; document.getElementById("fApiKey").value = ""; render(); setMsg("风控与引擎设置已保存"); }
+      else setMsg(res?.message || "保存失败", true);
+    };
+    document.getElementById("btnTest").onclick = async () => {
+      setMsg("正在测试 AI 连通性...");
+      const res = await bridge.invoke("boss.testDeepSeek");
+      if (res?.ok) setMsg(`连通成功 [${res.provider}] 模型：${res.selectedModel}`);
+      else setMsg(res?.error || res?.message || "测试失败", true);
+    };
+    document.getElementById("btnJudge").onclick = async () => {
+      setMsg("正在批量判单...");
+      const res = await bridge.invoke("boss.judgeNow", { limit: 25 });
+      if (res?.ok) {
+        await load();
+        const costTxt = res.cost ? ` · 约 ¥${Number(res.cost.costRmb || 0).toFixed(4)}` : "";
+        setMsg(`判单完成：评估 ${res.judgedCount} 条，通过 ${res.passed}，跳过 ${res.skipped}${costTxt}`);
+      } else setMsg(res?.error || res?.message || "判单失败", true);
+    };
+    document.getElementById("btnResetBlock").onclick = async () => {
+      const res = await bridge.invoke("boss.resetBlock");
+      if (res?.ok) { await load(); setMsg("已解除今日熔断"); }
+      else setMsg(res?.message || "操作失败", true);
+    };
+    document.getElementById("btnExport").onclick = async () => {
+      const res = await bridge.invoke("boss.exportMarkdown");
+      if (res?.ok && res.markdown) {
+        await bridge.invoke("clipboard.writeText", { text: res.markdown }).catch(() => navigator.clipboard?.writeText(res.markdown));
+        setMsg("日报 Markdown 已复制到剪贴板");
+      }
+    };
+
+    load();
+  </script>
+</body>
+</html>

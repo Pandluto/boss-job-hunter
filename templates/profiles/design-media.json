@@ -1,0 +1,43 @@
+{
+  "id": "design-media",
+  "name": "设计 / 视觉 / UI / 影视动漫",
+  "description": "适合视觉传达、数字媒体、工业设计、动画影视等专业的平面/UI/UX/3D/视频剪辑/游戏美术岗。",
+  "profile": {
+    "profileConfigured": false,
+    "profileName": "设计与视听创作画像",
+    "candidateStatus": "student_grad",
+    "candidateCohort": "27",
+    "candidateEducation": "本科",
+    "candidateYearsExp": 0,
+    "maxRequiredYearsExp": 2,
+    "candidateSummary": "【请替换为你的真实简历：专业方向、熟练软件（Figma/PS/AE/C4D/Blender/PR/UE等）、商业或独立作品集方向、实习或接单经验】",
+    "citiesPriority": ["上海", "杭州", "北京", "深圳", "广州"],
+    "tracks": [
+      "UI / UX / 交互设计",
+      "品牌视觉 / 平面设计 / 动效设计",
+      "三维美术 / 视频后期 / 影视与游戏视觉"
+    ],
+    "customJdMustHave": [
+      "与个人作品集风格和核心工具栈一致",
+      "明确为设计/视觉创作岗，而非纯杂务美工或销售"
+    ],
+    "customJdRejectKeywords": ["电销", "客服", "地推", "图文打印店", "房产"],
+    "customRiskKeywords": ["单休", "无偿试稿", "自带电脑"],
+    "companyPreference": "优先设计驱动的甲方产品团队、优质广告/创意工作室、游戏/影视制作公司。",
+    "allowProxy": false,
+    "jobMode": "formal_only",
+    "formalRatio": 1,
+    "internRatio": 0,
+    "fulltimeSalaryMinK": 8,
+    "fulltimeSalaryMaxK": 18,
+    "fulltimeLowerBoundHardMaxK": 0,
+    "internDailyMinYuan": 150,
+    "citySalaryOverrides": {},
+    "minBossActivity": "month",
+    "greetingStyle": "简洁有礼，说明核心设计方向、擅长工具，并提示已备好作品集可供查看。",
+    "searchPresets": [
+      { "label": "上海-UI设计", "city": "上海", "query": "UI设计", "experience": "经验不限", "salary": "10-20K" },
+      { "label": "杭州-视觉动效", "city": "杭州", "query": "动效设计", "experience": "经验不限", "salary": "10-20K" }
+    ]
+  }
+}

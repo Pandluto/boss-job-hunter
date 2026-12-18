@@ -1,0 +1,12 @@
+data/
+dist/
+node_modules/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db

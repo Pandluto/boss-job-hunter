@@ -1,0 +1,33 @@
+{
+  "id": "blank-template",
+  "name": "通用空白模板（任意专业）",
+  "description": "适合所有专业和行业，从零填写你的学历、简历要点、目标岗位与自定义 JD 规则。",
+  "profile": {
+    "profileConfigured": false,
+    "profileName": "我的求职画像",
+    "candidateStatus": "student_grad",
+    "candidateCohort": "",
+    "candidateEducation": "本科",
+    "candidateYearsExp": 0,
+    "maxRequiredYearsExp": -1,
+    "candidateSummary": "【请替换为你的真实简历要点：学校/专业、学历、实习或工作经历、核心项目、工具与证书】",
+    "citiesPriority": ["北京", "上海"],
+    "tracks": ["目标方向一（请替换）", "目标方向二（请替换）"],
+    "customJdMustHave": ["与本人核心经历或专业能力直接匹配"],
+    "customJdRejectKeywords": ["电销", "电话销售", "地推"],
+    "customRiskKeywords": [],
+    "companyPreference": "优先业务清晰、发展稳健的正规企业。",
+    "allowProxy": false,
+    "jobMode": "formal_only",
+    "formalRatio": 6,
+    "internRatio": 4,
+    "fulltimeSalaryMinK": 8,
+    "fulltimeSalaryMaxK": 20,
+    "fulltimeLowerBoundHardMaxK": 0,
+    "internDailyMinYuan": 150,
+    "citySalaryOverrides": {},
+    "minBossActivity": "month",
+    "greetingStyle": "真诚简洁，点出与岗位 JD 最匹配的一段经历或技能，不夸大不编造。",
+    "searchPresets": []
+  }
+}

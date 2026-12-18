@@ -1,0 +1,272 @@
+{
+  "schemaVersion": 1,
+  "id": "pandluto.boss-job-hunter",
+  "name": "Boss Job Hunter (Universal)",
+  "version": "1.0.0",
+  "description": "Universal BOSS Zhipin job screening, custom JD batch evaluation (DeepSeek / PI models), SQLite dedup ledger, and Human-in-the-Loop paced application assistant for any major, industry, or career level.",
+  "i18n": {
+    "en": {
+      "name": "Boss Job Hunter (Universal)",
+      "description": "Customizable SQLite + LLM batch job filter, quote-verified JD evaluator, and paced application assistant for BOSS Zhipin (any major / role)."
+    },
+    "zh-CN": {
+      "name": "BOSS 岗位筛选助手（通用版）",
+      "description": "面向任意专业与行业的 BOSS 直聘智能筛选助手：支持自定义简历画像与 JD 规则、本地 SQLite 去重台账、AI 整页批量研判与随机延时防风控投递。"
+    }
+  },
+  "author": "Boss Job Hunter",
+  "main": "main.js",
+  "ui": {
+    "panel": "views/index.html",
+    "title": {
+      "en": "Boss Job Hunter",
+      "zh-CN": "BOSS 岗位筛选助手（通用版）"
+    },
+    "width": 1080,
+    "height": 780
+  },
+  "contributes": {
+    "agentTools": [
+      {
+        "name": "boss_hunter",
+        "description": "Universal BOSS Zhipin job-hunting SQLite ledger and customizable AI batch evaluator. Works for any major, degree, experience level, city, and custom JD criteria. Typical flow: (0) get_config -> if profileConfigured is false, onboard user and call set_config (or apply_template) with their own resume summary, tracks, cities, and JD rules; (1) build_search_url to build official BOSS Zhipin search URLs; (2) ingest_page to save scraped job cards with dedup and dynamic hard pre-filters; (3) judge_batch to score pending jobs with verbatim quote verification; (4) next_candidate to pick next job honoring jobMode (formal_only/intern_only/mix), city priority, daily random cap, and circuit-breakers; (5) record_result after apply/skip/uncertain/captcha_blocked.",
+        "risk": "medium",
+        "planSafeActions": [
+          "stats",
+          "list_jobs",
+          "get_config",
+          "list_templates",
+          "build_search_url",
+          "next_candidate",
+          "export_markdown"
+        ],
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "stats",
+                "get_config",
+                "set_config",
+                "list_templates",
+                "apply_template",
+                "build_search_url",
+                "ingest_page",
+                "judge_batch",
+                "next_candidate",
+                "record_result",
+                "list_jobs",
+                "import_ledger",
+                "export_markdown",
+                "reset_today_block"
+              ],
+              "description": "Operation to execute against the local SQLite job-hunting ledger."
+            },
+            "template_id": {
+              "type": "string",
+              "description": "For apply_template: template ID from list_templates (e.g. blank-template, tech-ai-swe, finance-accounting, marketing-ops-pm, design-media, engineering-hardware, experienced-general)."
+            },
+            "search_params": {
+              "type": "object",
+              "description": "For build_search_url: { city, query, experience, salary, degree, jobType }."
+            },
+            "jobs": {
+              "type": "array",
+              "description": "For ingest_page: array of job card objects scraped from one BOSS Zhipin search page.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "job_key": { "type": "string" },
+                  "job_url": { "type": "string" },
+                  "external_job_id": { "type": "string" },
+                  "city": { "type": "string" },
+                  "query_tag": { "type": "string" },
+                  "company": { "type": "string" },
+                  "title": { "type": "string" },
+                  "job_type": { "type": "string", "enum": ["intern", "formal", "unknown"] },
+                  "salary_text": { "type": "string" },
+                  "experience_tag": { "type": "string" },
+                  "education_tag": { "type": "string" },
+                  "company_scale": { "type": "string" },
+                  "is_proxy": { "type": "boolean" },
+                  "boss_name": { "type": "string" },
+                  "boss_active": { "type": "string" },
+                  "jd_text": { "type": "string" },
+                  "page_index": { "type": "integer" }
+                }
+              }
+            },
+            "city": {
+              "type": "string",
+              "description": "Optional city filter."
+            },
+            "query_tag": {
+              "type": "string",
+              "description": "Optional search query tag."
+            },
+            "job_type": {
+              "type": "string",
+              "enum": ["", "intern", "formal"],
+              "description": "Optional filter for list_jobs or forced type for next_candidate."
+            },
+            "allowed_job_keys": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "Optional whitelist of job_keys for next_candidate to isolate the current reviewed page."
+            },
+            "limit": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Batch size for judge_batch (default 25, max 25) or list_jobs (default 30)."
+            },
+            "job_key": {
+              "type": "string",
+              "description": "Unique job_key for record_result."
+            },
+            "status": {
+              "type": "string",
+              "enum": [
+                "new",
+                "shortlisted",
+                "applying",
+                "uncertain",
+                "applied",
+                "skipped",
+                "failed",
+                "captcha_blocked",
+                "limit_reached"
+              ],
+              "description": "Target status for record_result or filter for list_jobs."
+            },
+            "reason": {
+              "type": "string",
+              "description": "Reason or note for record_result."
+            },
+            "jd_text": {
+              "type": "string",
+              "description": "Optional updated full JD text."
+            },
+            "boss_active": {
+              "type": "string",
+              "description": "Optional boss activity label."
+            },
+            "salary_text": {
+              "type": "string",
+              "description": "Optional visually or filter-verified salary string."
+            },
+            "ledger_path": {
+              "type": "string",
+              "description": "For import_ledger: absolute path to an existing JSON ledger file."
+            },
+            "config_patch": {
+              "type": "object",
+              "description": "For set_config: partial user profile / JD criteria / pacing config object."
+            }
+          },
+          "required": ["action"]
+        }
+      }
+    ],
+    "commands": [
+      {
+        "id": "boss-hunter.openPanel",
+        "title": "BOSS 岗位筛选助手：打开控制台",
+        "keywords": ["boss", "job", "hunter", "求职", "简历", "筛选", "jd", "sqlite", "deepseek"],
+        "category": "Boss Job Hunter"
+      }
+    ],
+    "skills": [
+      {
+        "path": "skills/boss-job-hunter.md"
+      }
+    ],
+    "settings": [
+      {
+        "key": "dailyCapMin",
+        "title": "每日随机上限最小值",
+        "description": "每天首次使用时在最小值~最大值之间随机抽取一次整数作为当日硬上限；默认 40",
+        "type": "number",
+        "default": 40
+      },
+      {
+        "key": "dailyCapMax",
+        "title": "每日随机上限最大值",
+        "description": "每日随机硬上限封顶值；默认 60（建议不超过 65，远离平台上限）",
+        "type": "number",
+        "default": 60
+      },
+      {
+        "key": "delayMinSec",
+        "title": "最小随机间隔（秒）",
+        "description": "两次投递之间的最短随机停顿秒数",
+        "type": "number",
+        "default": 12
+      },
+      {
+        "key": "delayMaxSec",
+        "title": "最大随机间隔（秒）",
+        "description": "两次投递之间的最长随机停顿秒数",
+        "type": "number",
+        "default": 24
+      },
+      {
+        "key": "deepseekModel",
+        "title": "DeepSeek 判单模型",
+        "description": "批量判单默认使用 deepseek-flash，也可切换 deepseek-v4-pro",
+        "type": "string",
+        "default": "deepseek-flash"
+      },
+      {
+        "key": "judgeMode",
+        "title": "判单引擎模式",
+        "description": "auto（优先 DeepSeek API，否则回退 PI-Desktop 已配模型） / deepseek_api / pi_model",
+        "type": "string",
+        "default": "auto"
+      },
+      {
+        "key": "piModelKey",
+        "title": "PI-Desktop 模型键（可选）",
+        "description": "当使用 pi_model 或 auto 回退时指定 modelKey，留空自动优先匹配 deepseek 模型",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "deepseekApiKey",
+        "title": "DeepSeek API Key（可选）",
+        "description": "若希望插件主进程直连 api.deepseek.com 可填；CLI 模式直接读取系统环境变量 DEEPSEEK_API_KEY",
+        "type": "string",
+        "default": ""
+      },
+      {
+        "key": "dbPath",
+        "title": "SQLite 数据库路径（可选）",
+        "description": "留空默认存放在 PI-Desktop 插件私有数据目录；如需与外部 CLI 共享台账可填绝对路径",
+        "type": "string",
+        "default": ""
+      }
+    ]
+  },
+  "permissions": [
+    "ui.panel",
+    "agent.tool.register",
+    "agent.prompt.inject",
+    "agent.complete",
+    "models.list",
+    "net.fetch"
+  ],
+  "net": {
+    "domains": [
+      "api.deepseek.com"
+    ]
+  },
+  "engines": {
+    "piDesktop": ">=0.22.0"
+  },
+  "activationEvents": [
+    "onStartup",
+    "onCommand:boss-hunter.openPanel"
+  ]
+}

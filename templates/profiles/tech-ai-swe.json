@@ -1,0 +1,43 @@
+{
+  "id": "tech-ai-swe",
+  "name": "计算机 / 软件开发 / AI 应用（校招/混投）",
+  "description": "适合计算机、软件工程、自动化、信工等相关专业的后端/前端/全栈/AI应用/数据研发求职。",
+  "profile": {
+    "profileConfigured": false,
+    "profileName": "计算机与软件研发画像",
+    "candidateStatus": "student_grad",
+    "candidateCohort": "27",
+    "candidateEducation": "本科",
+    "candidateYearsExp": 0,
+    "maxRequiredYearsExp": 2,
+    "candidateSummary": "【请替换为你的真实简历：毕业届别/专业、熟练编程语言与框架、实习经历、代表开源或工程项目】",
+    "citiesPriority": ["上海", "杭州", "北京", "深圳"],
+    "tracks": [
+      "软件研发 / 后端 / 全栈工程师",
+      "AI 应用开发 / Agent / 大模型工程",
+      "数据研发 / 平台工具链开发"
+    ],
+    "customJdMustHave": [
+      "技术栈与简历主要语言/框架契合",
+      "岗位接受应届生或无硬性社招年限门槛"
+    ],
+    "customJdRejectKeywords": ["电话销售", "电销", "地推", "驻场", "劳务派遣", "外包"],
+    "customRiskKeywords": ["996", "大小周", "值班"],
+    "companyPreference": "优先中厂、产品型技术团队、垂直领域研发团队，排除纯人力外包与代招。",
+    "allowProxy": false,
+    "jobMode": "mix",
+    "formalRatio": 6,
+    "internRatio": 4,
+    "fulltimeSalaryMinK": 10,
+    "fulltimeSalaryMaxK": 25,
+    "fulltimeLowerBoundHardMaxK": 30,
+    "internDailyMinYuan": 180,
+    "citySalaryOverrides": {},
+    "minBossActivity": "month",
+    "greetingStyle": "直接说明核心技术栈与一个已落地的代表项目，简明专业。",
+    "searchPresets": [
+      { "label": "上海-后端/全栈-正式", "city": "上海", "query": "后端开发", "experience": "经验不限", "salary": "10-20K" },
+      { "label": "杭州-AI应用-正式", "city": "杭州", "query": "AI应用开发", "experience": "经验不限", "salary": "10-20K" }
+    ]
+  }
+}

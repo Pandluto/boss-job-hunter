@@ -1,0 +1,43 @@
+{
+  "id": "engineering-hardware",
+  "name": "机械 / 电子 / 嵌入式 / 智能制造",
+  "description": "适合机械、车辆、电子信息、电气自动化、材料等工科专业的结构/硬件/嵌入式/工艺/测试工程师。",
+  "profile": {
+    "profileConfigured": false,
+    "profileName": "工科硬件与制造研发画像",
+    "candidateStatus": "student_grad",
+    "candidateCohort": "27",
+    "candidateEducation": "本科",
+    "candidateYearsExp": 0,
+    "maxRequiredYearsExp": 2,
+    "candidateSummary": "【请替换为你的真实简历：专业/学历、熟练工具（SolidWorks/CAD/Altium/STM32/PLC/C/C++等）、学科竞赛或实验室项目、实习经历】",
+    "citiesPriority": ["苏州", "上海", "深圳", "杭州", "南京", "合肥"],
+    "tracks": [
+      "机械结构设计 / 机电一体化",
+      "嵌入式软件 / 硬件电路工程师",
+      "自动化控制 / 测试验证 / 工艺工程师"
+    ],
+    "customJdMustHave": [
+      "技术方向与所学工科专业及项目工具链匹配",
+      "接受应届生或初级工程师培养"
+    ],
+    "customJdRejectKeywords": ["电销", "电话销售", "普工", "操作工", "流水线", "驻场外包"],
+    "customRiskKeywords": ["倒班", "夜班", "两班倒", "常驻外地", "长期出差"],
+    "companyPreference": "优先新能源、机器人、汽车零部件、医疗器械、精密制造等正规实体研发企业。",
+    "allowProxy": false,
+    "jobMode": "formal_only",
+    "formalRatio": 1,
+    "internRatio": 0,
+    "fulltimeSalaryMinK": 8,
+    "fulltimeSalaryMaxK": 18,
+    "fulltimeLowerBoundHardMaxK": 0,
+    "internDailyMinYuan": 150,
+    "citySalaryOverrides": {},
+    "minBossActivity": "month",
+    "greetingStyle": "务实直接，点出核心专业工具、竞赛或工程项目实操经验。",
+    "searchPresets": [
+      { "label": "苏州-结构工程师", "city": "苏州", "query": "结构工程师", "experience": "在校/应届", "salary": "10-20K" },
+      { "label": "深圳-嵌入式开发", "city": "深圳", "query": "嵌入式软件", "experience": "经验不限", "salary": "10-20K" }
+    ]
+  }
+}

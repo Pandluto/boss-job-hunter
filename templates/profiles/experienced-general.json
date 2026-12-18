@@ -1,0 +1,39 @@
+{
+  "id": "experienced-general",
+  "name": "社招通用（在职跳槽 / 转行适用）",
+  "description": "面向有工作经验的社招候选人：自动关闭校招届别限制、按自身年限放宽经验门槛，仅投正式全职。",
+  "profile": {
+    "profileConfigured": false,
+    "profileName": "社招通用画像",
+    "candidateStatus": "experienced",
+    "candidateCohort": "",
+    "candidateEducation": "本科",
+    "candidateYearsExp": 3,
+    "maxRequiredYearsExp": 5,
+    "candidateSummary": "【请替换为你的真实简历：工作年限、所在行业与岗位、负责过的核心业务或交付成果、核心方法论与技能】",
+    "citiesPriority": ["北京", "上海", "深圳", "杭州", "成都"],
+    "tracks": [
+      "主申岗位方向一（请替换）",
+      "备选方向二（请替换）"
+    ],
+    "customJdMustHave": [
+      "职责范围与过往实战经验高度衔接",
+      "薪资区间符合预期"
+    ],
+    "customJdRejectKeywords": ["电销", "地推", "无责底薪", "劳务派遣"],
+    "customRiskKeywords": ["大小周", "单休", "高频出差"],
+    "companyPreference": "优先业务盈利稳定、团队分工清晰的正规企业；可按需开启或关闭猎头。",
+    "allowProxy": false,
+    "jobMode": "formal_only",
+    "formalRatio": 1,
+    "internRatio": 0,
+    "fulltimeSalaryMinK": 15,
+    "fulltimeSalaryMaxK": 35,
+    "fulltimeLowerBoundHardMaxK": 0,
+    "internDailyMinYuan": 0,
+    "citySalaryOverrides": {},
+    "minBossActivity": "week",
+    "greetingStyle": "干练专业，用一句话概述过往核心业务背景与当前岗位最匹配的能力。",
+    "searchPresets": []
+  }
+}
