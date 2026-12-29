@@ -228,11 +228,26 @@ try {
         const reserved = db.reserveAttempt(cand.job_key, todayLocalDate());
         if (!reserved.ok) {
           outcome.status = "skipped";
-          outcome.detail = "未能完成发前预占（状态已变更）";
+          outcome.detail = reserved.reason || "未能完成发前预占（状态已变更或已达同公司上限）";
           approved.delete(cand.job_key);
           log.outcomes.push(outcome);
           pick = db.nextCandidate({ allowedJobKeys: allowedJobKeys() });
           continue;
+        }
+
+        // 若顶部城市筛选下拉层（city-area-dropdown）意外悬停遮挡按钮，先移开鼠标并按 Escape 关闭再点击
+        const obstructed = await page.evaluate(() => {
+          const btn = document.querySelector(".job-detail-container .op-btn-chat");
+          if (!btn) return false;
+          const r = btn.getBoundingClientRect();
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return Boolean(hit && hit !== btn && !btn.contains(hit));
+        }).catch(() => false);
+        if (obstructed) {
+          await page.mouse.move(10, 500).catch(() => {});
+          await page.keyboard.press("Escape").catch(() => {});
+          await page.evaluate(() => { window.scrollBy(0, 120); }).catch(() => {});
+          await sleep(randMs(450, 700));
         }
 
         await page.click("loc=css:.job-detail-container .op-btn-chat");

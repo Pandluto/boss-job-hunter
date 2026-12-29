@@ -9,6 +9,7 @@
  *   6) 跨页 allowedJobKeys 隔离 + reserveAttempt + uncertain 锁与连续 3 笔熔断
  *   7) 45+ 城市搜索链接生成器 + review-batch.mjs 动态画像风险提示与研判单回归
  *   8) AI 判单二次确定性兜底 + 原文引文核验 + 招呼语防幻觉 + 峰谷成本账本 + 全仓隐私/本机路径泄漏扫描
+ *   9) v1.2.0 新增：同公司累计上限 maxPerCompany=2、严格黑名单开关、模板占位符不误标已配置、agy_cli mock 模式
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -331,5 +332,69 @@ function scanDir(dir) {
   }
 }
 scanDir(ROOT);
-console.log("PASS [8/8] P2 deterministic guards, quote/greeting verify, cost calc & ZERO personal/path leaks across repo");
-console.log("ALL 8/8 UNIVERSAL MULTI-MAJOR SELFTEST SUITES PASSED");
+console.log("PASS [8/9] P2 deterministic guards, quote/greeting verify, cost calc & ZERO personal/path leaks across repo");
+
+// ---------- 9. v1.2.0：同公司上限 maxPerCompany=2 + 可选黑名单开关 + 模板占位符保持未配置 + agy_cli mock ----------
+const { normalizeProfile } = require(path.join(ROOT, "lib/rules.js"));
+const blankTpl = getProfileTemplate("blank-template");
+assert(normalizeProfile(blankTpl.profile).profileConfigured === false, "未替换模板占位符时应保持 profileConfigured=false");
+
+const dbPathCap = path.join(os.tmpdir(), `boss-pub-cap-${process.pid}.sqlite`);
+removeDb(dbPathCap);
+db = new BossHunterDB(dbPathCap);
+try {
+  db.setConfig({
+    profileConfigured: true,
+    candidateSummary: "2027届软件工程本科，熟悉 Python 与后端开发。",
+    tracks: ["后端开发"],
+    jobMode: "formal_only",
+    maxPerCompany: 2,
+    strictOffTargetBlacklist: false
+  });
+  // strictOffTargetBlacklist=false 时不应误伤产品经理
+  const pmCheck = db.ingestPage([{ title: "产品经理", company: "某金融公司", city: "上海", salary_text: "12-18K", job_url: "https://www.zhipin.com/job_detail/pm_ok.html" }]);
+  assert(pmCheck.insertedCount === 1, "strictOffTargetBlacklist=false 时不应拦截非技术专业岗位");
+
+  // 开启严格黑名单后应拦截产品经理
+  db.setConfig({ strictOffTargetBlacklist: true });
+  const pmBlocked = db.ingestPage([{ title: "AI产品经理", company: "某科技", city: "上海", salary_text: "12-18K", job_url: "https://www.zhipin.com/job_detail/pm_blk.html" }]);
+  assert(pmBlocked.preFilteredCount === 1, "strictOffTargetBlacklist=true 时应拦截 AI产品经理");
+
+  // 同公司最多 2 次硬防线（忽略空格与大小写）
+  db.setConfig({ strictOffTargetBlacklist: false, maxPerCompany: 2 });
+  db.ingestPage([
+    { title: "后端A", company: "Acme Corp", city: "上海", salary_text: "15-20K", job_url: "https://www.zhipin.com/job_detail/cap_1.html" },
+    { title: "后端B", company: "acme corp", city: "上海", salary_text: "15-20K", job_url: "https://www.zhipin.com/job_detail/cap_2.html" },
+    { title: "后端C", company: "ACMECORP", city: "上海", salary_text: "15-20K", job_url: "https://www.zhipin.com/job_detail/cap_3.html" }
+  ]);
+  db.db.prepare("UPDATE jobs SET status = 'shortlisted', llm_score = 88 WHERE job_key IN ('boss:cap_1','boss:cap_2','boss:cap_3')").run();
+  assert(db.reserveAttempt("boss:cap_1").reserved, "第 1 次预占应成功");
+  db.recordResult({ job_key: "boss:cap_1", status: "applied" });
+  assert(db.reserveAttempt("boss:cap_2").reserved, "第 2 次预占应成功");
+  db.recordResult({ job_key: "boss:cap_2", status: "applied" });
+  assert(!db.reserveAttempt("boss:cap_3").reserved, "第 3 次（同公司忽略大小写/空格）应被 maxPerCompany=2 拦截");
+  const capIng = db.ingestPage([{ title: "后端D", company: " acme corp ", city: "上海", salary_text: "15-20K", job_url: "https://www.zhipin.com/job_detail/cap_4.html" }]);
+  assert(capIng.preFilteredCount === 1 && capIng.preFiltered[0].reason.includes("2/2"), "ingestPage 应直接拦截已满 2/2 的公司");
+
+  // agy_cli mock 模式校验
+  const agyOut = await judgeJobsBatch(
+    [{ job_key: "boss:agy1", title: "Python后端开发", company: "某公司", jd_text: "负责Python后端开发接口服务。" }],
+    {
+      profile: { profileConfigured: true, candidateEducation: "本科", candidateCohort: "27", candidateSummary: "2027届软件工程本科，熟悉 Python 与后端开发。", tracks: ["后端开发"] },
+      judgeMode: "agy_cli",
+      agyCaller: async () => ({
+        text: JSON.stringify({ results: [{ job_key: "boss:agy1", decision: "pass", score: 88, track: "后端开发", reason: "高度匹配", needs_salary_check: false, jd_quote: "负责Python后端开发接口服务", resume_quote: "熟悉 Python 与后端开发", custom_greeting: "您好，我是2027届软件工程本科，熟悉Python与后端开发，期待交流。" }] }),
+        model: "gemini-helium-high",
+        effort: "high",
+        usage: { prompt_tokens: 1200, completion_tokens: 180 }
+      })
+    }
+  );
+  assert(agyOut.provider === "agy_cli" && agyOut.results[0].decision === "pass" && agyOut.results[0].quote_verified === true, "agy_cli mock 模式判单异常");
+  console.log("PASS [9/9] v1.2.0 maxPerCompany=2, blacklist toggle, placeholder guard & agy_cli mock");
+} finally {
+  db.close();
+  removeDb(dbPathCap);
+}
+
+console.log("ALL 9/9 UNIVERSAL MULTI-MAJOR SELFTEST SUITES PASSED");

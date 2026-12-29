@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "pandluto.boss-job-hunter",
   "name": "Boss Job Hunter (Universal)",
-  "version": "1.1.0",
-  "description": "Universal BOSS Zhipin job screening, custom JD batch evaluation (DeepSeek / PI models), SQLite dedup ledger, and Human-in-the-Loop paced application assistant for any major, industry, or career level.",
+  "version": "1.2.0",
+  "description": "Universal BOSS Zhipin job screening, custom JD batch evaluation (DeepSeek API / optional AGY CLI / PI models), SQLite dedup ledger with max-per-company cap, and Human-in-the-Loop paced application assistant for any major, industry, or career level.",
   "i18n": {
     "en": {
       "name": "Boss Job Hunter (Universal)",
@@ -222,9 +222,16 @@
       {
         "key": "judgeMode",
         "title": "判单引擎模式",
-        "description": "auto（优先 DeepSeek API，否则回退 PI-Desktop 已配模型） / deepseek_api / pi_model",
+        "description": "auto（默认：有 Key 走 DeepSeek API，否则尝试本机 agy CLI 或 PI 模型） / deepseek_api / agy_cli / pi_model",
         "type": "string",
         "default": "auto"
+      },
+      {
+        "key": "maxPerCompany",
+        "title": "同公司累计投递上限",
+        "description": "同一公司最多累计投递几个岗位（含已投/预占/待确认）；默认 2，填 0 表示不限制",
+        "type": "number",
+        "default": 2
       },
       {
         "key": "piModelKey",

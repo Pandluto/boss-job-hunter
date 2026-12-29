@@ -1,17 +1,18 @@
-# BOSS Job Hunter · 跨专业通用本地求职工作台（v1.1.0）
+# BOSS Job Hunter · 跨专业通用本地求职工作台（v1.2.0）
 
 一款面向**任意专业、任意行业、在校/应届/社招通用**的 BOSS 直聘本地一键筛选与辅助投递工具。
 
+- **干净默认初始化，发给别人开箱即配**：安装包**不含任何个人简历、API Key 或历史投递数据**；首次打开会自动弹出「2. 求职画像与 JD 规则」初始化页，内置 7 套跨专业起点模板（空白 / 计算机AI / 金融财务审计 / 市场运营产品 / 设计传媒 / 机械硬件 / 社招通用），按自己行业填一遍保存即可用。
 - **双击启动本地网页端**：全程零命令行、无需聊天 AI 敲命令适配 `ego-browser`，非技术专业也能 3 分钟上手。
-- **一天总成本不到 1 块钱**：所有 AI 判单全部走**无状态 DeepSeek-flash 批量接口**（卡片初筛约 3 分钱 + 完整 JD 终审约 4 分钱 = **单页约 ¥0.07**），彻底告别聊天 Agent 几百轮上下文雪球烧掉七八块钱的问题。
-- **干净本地数据层**：所有去重岗位进 `data/boss_hunter.sqlite`，所有抓取/预筛/判单/展开/投递与花费流水统一追加写入一份 **`data/history.jsonl`**，网页端实时统计一目了然。
-- **代码简洁易二开**：想改筛选规则、加新模板或微调界面，直接把项目文件夹交给任意 Coding Agent（Claude / Codex / Cursor / Gemini 等）按 `AGENTS.md` 定向修改即可，日常跑岗位不消耗编程 Agent 额度。
+- **双 AI 引擎可选（省钱稳定）**：默认 **`auto` 模式**——填写 DeepSeek API Key 时走无状态 `deepseek-flash` 批量接口（**单页约 ¥0.07**）；如本机已安装并登录 **`agy` CLI**，也可零 API Key 直接切到 `agy_cli` 模式。
+- **防重复打扰 + 防风控升级**：内置**同公司最多投递上限**（默认 `maxPerCompany = 2`，可改 `0` 不限）、**顶部筛选下拉层遮挡自动解除**、可选**严格研发防坑黑名单开关**（默认关闭以免误伤非技术专业）、`data/history.jsonl` 统一流水与 SQLite 台账。
+- **代码简洁易二开**：想改筛选规则、加新模板或微调界面，直接把项目文件夹交给任意 Coding Agent（Claude / Codex / Cursor / Gemini 等）按 `AGENTS.md` 定向修改即可；也可以直接对 AI 说「按我的简历帮我初始化配置」。
 
 ---
 
 ## 一键下载与启动（推荐方式）
 
-前往 [Releases 页面](https://github.com/Pandluto/boss-job-hunter/releases) 下载 **`boss-job-hunter-v1.1.0-universal.zip`**（或 `git clone` 本仓库）：
+解压 **`boss-job-hunter-v1.2.0-universal.zip`**（或 `git clone` 本仓库）：
 
 1. **前置准备**：
    - 安装 [Node.js 22.13+](https://nodejs.org/)（内置 `node:sqlite`，**无需 `npm install`**）
@@ -31,12 +32,12 @@
 
 ## 为什么这套方案省钱又好用？
 
-| 对比维度 | 旧方式（聊天 Agent 手敲命令行） | 本工作台（v1.1.0 本地一键网页端） |
+| 对比维度 | 旧方式（聊天 Agent 手敲命令行） | 本工作台（v1.2.0 本地一键网页端） |
 |---|---|---|
-| 上手门槛 | 要懂终端，或靠 AI 现写命令踩引号坑 | **双击 `start-windows.bat` 打开网页点按钮** |
-| 单日 50 岗 AI 费用 | 300+ 轮对话雪球上下文，容易烧 **¥7~10/天** | 纯无状态单次批判，**约 ¥0.35 ~ ¥0.80/天** |
+| 上手门槛 | 要懂终端，或靠 AI 现写命令踩引号坑 | **双击 `start-windows.bat` 打开网页自动引导初始化** |
+| 单日 50 岗 AI 费用 | 300+ 轮对话雪球上下文，容易烧 **¥7~10/天** | DeepSeek 无状态批处理 **约 ¥0.35~0.80/天**，或本机 `agy_cli` |
 | 数据记录 | 零散临时文件不好查 | 统一 **`data/history.jsonl`** 流水 + SQLite 台账 |
-| 风控与防重投 | 易漏检或重复点 | 每日随机上限 + 随机延时 + `boss-guard` 遇验证码立刻 `handOff()` + `uncertain` 锁防重发 |
+| 风控与防重投 | 易漏检或重复点 | 同公司上限（默认 2 次）+ 每日随机上限 + 随机延时 + `boss-guard` 遇验证码立刻 `handOff()` + `uncertain` 锁 + 下拉遮挡自动解除 |
 
 ---
 
@@ -51,11 +52,12 @@
 
 ## 也支持 PI-Desktop 插件与纯 CLI 模式
 
-- **PI-Desktop 插件**：可在 Releases 下载 `pandluto.boss-job-hunter-1.1.0.piplug` 导入 PI-Desktop 使用。
+- **PI-Desktop 插件**：可在安装包 `installer/` 目录找到 `pandluto.boss-job-hunter-1.2.0.piplug` 导入 PI-Desktop 使用。
+- **可选投前语义复审（AGY CLI）**：`node scripts/automation/agy-audit-batch.mjs`（加 `--dry-run` 仅导出汇总 `data/flow/agy-audit-bundle.md`）。
 - **纯命令行 CLI**：`node bin/boss-cli.mjs list-templates` / `init-profile` / `build-search` / `judge` / `stats` / `export`。
 - **离线自测与重新打包**：
   ```bash
-  node scripts/automation/selftest.mjs   # 8 套件多专业离线自测（不联网不投递）
+  node scripts/automation/selftest.mjs   # 9 套件多专业离线自测（不联网不投递）
   node scripts/pack-release-zip.mjs      # 重新生成 .piplug 与通用发布 .zip
   ```
 

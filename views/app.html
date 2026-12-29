@@ -188,10 +188,10 @@
     </div>
 
     <div id="setupBanner" class="banner warn">
-      <span id="setupBannerText">首次使用请先配置求职画像与 DeepSeek API Key，全程本地运行，无需任何命令行。</span>
+      <span id="setupBannerText">当前为干净的默认初始化配置（不含任何他人隐私信息）。请先选一套行业起点模板或填写你自己的简历与 JD 要求，并配置 DeepSeek Key（或本机 agy CLI）即可开始！</span>
       <div style="display:flex;gap:8px;">
-        <button id="btnJumpProfile" class="primary">1. 去填求职画像</button>
-        <button id="btnJumpSettings">2. 去填 API Key</button>
+        <button id="btnJumpProfile" class="primary">1. 去配置我的画像</button>
+        <button id="btnJumpSettings">2. 去配 AI 引擎/Key</button>
       </div>
     </div>
 
@@ -370,6 +370,14 @@
             </select>
           </div>
           <div class="field span-2"><label>公司偏好</label><input id="pCompanyPref" type="text" /></div>
+          <div class="field"><label>同公司最多投递上限（0=不限）</label><input id="pMaxPerCompany" type="number" min="0" max="50" /></div>
+          <div class="field">
+            <label>严格研发防坑黑名单（非技术专业建议关）</label>
+            <select id="pStrictBlacklist">
+              <option value="false">关闭（通用多专业推荐）</option>
+              <option value="true">开启（拦截PM/运营/销售/金融/外包等）</option>
+            </select>
+          </div>
           <div class="field span-4"><label>招呼语风格</label><input id="pGreetingStyle" type="text" /></div>
         </div>
       </div>
@@ -387,18 +395,28 @@
 
       <div class="panel">
         <h2>
-          <span>DeepSeek API Key 与防风控节奏设置（仅存本机 data/local-secrets.json，绝不上传）</span>
+          <span>AI 判单引擎与防风控节奏设置（Key 仅存本机 data/local-secrets.json，绝不上传）</span>
           <div style="display:flex;gap:8px;">
             <button id="btnTestAi">测试连通性</button>
             <button id="btnSaveSettings" class="primary">保存设置</button>
           </div>
         </h2>
         <div class="form-grid-4">
+          <div class="field">
+            <label>AI 判单引擎模式</label>
+            <select id="fJudgeMode">
+              <option value="auto">auto（有 Key 走 DeepSeek，否则试 agy CLI）</option>
+              <option value="deepseek_api">deepseek_api（最推荐，单页约 ¥0.07）</option>
+              <option value="agy_cli">agy_cli（使用本机已登录 agy CLI）</option>
+            </select>
+          </div>
           <div class="field span-2">
-            <label>DeepSeek API Key（环境变量已配可留空；填一次即保存在本机）</label>
+            <label>DeepSeek API Key（环境变量已配或用 agy_cli 可留空；填一次仅存本机）</label>
             <input id="fApiKey" type="password" placeholder="sk-..." />
           </div>
-          <div class="field"><label>判单模型</label><input id="fModel" type="text" placeholder="deepseek-flash" /></div>
+          <div class="field"><label>DeepSeek 模型</label><input id="fModel" type="text" placeholder="deepseek-flash" /></div>
+          <div class="field"><label>AGY CLI 模型（仅 agy_cli 模式）</label><input id="fAgyModel" type="text" placeholder="gemini-helium-high" /></div>
+          <div class="field"><label>AGY 推理档位</label><select id="fAgyEffort"><option value="high">high</option><option value="medium">medium</option><option value="low">low</option><option value="xhigh">xhigh</option></select></div>
           <div class="field"><label>每日随机上限范围（最小 / 最大）</label><div style="display:flex;gap:6px;"><input id="fCapMin" type="number" min="1" max="100" /><input id="fCapMax" type="number" min="1" max="100" /></div></div>
           <div class="field"><label>随机投递间隔（最小 / 最大秒）</label><div style="display:flex;gap:6px;"><input id="fMin" type="number" min="5" max="120" /><input id="fMax" type="number" min="8" max="180" /></div></div>
         </div>
@@ -445,6 +463,7 @@
   <script>
     let state = null;
     let dictsFilled = false;
+    let autoOnboarded = false;
     let activeFilter = "";
     let activeType = "";
 
@@ -485,14 +504,26 @@
       // Top badges
       $("bEgo").textContent = env.egoAvailable ? `ego-browser 就绪` : `未检测到 ego-browser`;
       $("bEgo").className = `badge ${env.egoAvailable ? "ok" : "danger"}`;
-      $("bKey").textContent = env.secret.hasKey ? `AI Key 已就绪 (${env.secret.masked})` : `未配置 DeepSeek Key`;
-      $("bKey").className = `badge ${env.secret.hasKey ? "ok" : "warn"}`;
+      const hasAi = Boolean(env.secret.hasKey || (env.agyAvailable && env.judgeMode !== "deepseek_api"));
+      $("bKey").textContent = env.judgeMode === "agy_cli"
+        ? (env.agyAvailable ? `agy CLI 就绪 (${env.agyModel})` : `未检测到 agy CLI`)
+        : env.secret.hasKey
+          ? `DeepSeek Key 已就绪 (${env.secret.masked})`
+          : env.agyAvailable
+            ? `agy CLI 可兜底 (${env.agyModel})`
+            : `未配置 AI Key / agy CLI`;
+      $("bKey").className = `badge ${hasAi ? "ok" : "warn"}`;
       $("bQuota").textContent = `今日 ${stats.todayApplied} / ${stats.dailyCap}（剩 ${stats.remainingQuota}）`;
       $("bCost").textContent = `今日 AI 花费 ¥${Number(stats.llmToday?.costRmb || 0).toFixed(4)} (${stats.llmToday?.calls || 0}次)`;
-      $("bProfile").textContent = stats.profileConfigured ? `画像：${stats.profileName}` : `画像未配置`;
+      $("bProfile").textContent = stats.profileConfigured ? `画像：${stats.profileName}` : `待初始化画像`;
       $("bProfile").className = `badge ${stats.profileConfigured ? "ok" : "warn"}`;
 
-      $("setupBanner").classList.toggle("show", !stats.profileConfigured || !env.secret.hasKey);
+      $("setupBanner").classList.toggle("show", !stats.profileConfigured || !hasAi);
+      if (!autoOnboarded && !stats.profileConfigured) {
+        autoOnboarded = true;
+        switchView("profile");
+        toast("欢迎使用！当前为干净默认配置，请先载入模板或填写你的个人画像与 JD 规则并保存。");
+      }
       const blocked = stats.captchaStopped || stats.limitReached || (stats.uncertainStreak || 0) >= 3;
       $("blockBanner").classList.toggle("show", blocked);
       if (blocked) {
@@ -587,10 +618,15 @@
       $("pActivity").value = config.minBossActivity || "month";
       $("pAllowProxy").value = String(Boolean(config.allowProxy));
       $("pCompanyPref").value = config.companyPreference || "";
+      $("pMaxPerCompany").value = config.maxPerCompany ?? 2;
+      $("pStrictBlacklist").value = String(Boolean(config.strictOffTargetBlacklist));
       $("pGreetingStyle").value = config.greetingStyle || "";
 
       // Settings & JSONL history
+      $("fJudgeMode").value = config.judgeMode || "auto";
       $("fModel").value = config.deepseekModel || "deepseek-flash";
+      $("fAgyModel").value = config.agyModel || "gemini-helium-high";
+      $("fAgyEffort").value = config.agyEffort || "high";
       $("fCapMin").value = config.dailyCapMin ?? 40;
       $("fCapMax").value = config.dailyCapMax ?? 60;
       $("fMin").value = config.delayMinSec ?? 12;
@@ -758,6 +794,8 @@
           minBossActivity: $("pActivity").value,
           allowProxy: $("pAllowProxy").value === "true",
           companyPreference: $("pCompanyPref").value.trim(),
+          maxPerCompany: Number($("pMaxPerCompany").value),
+          strictOffTargetBlacklist: $("pStrictBlacklist").value === "true",
           greetingStyle: $("pGreetingStyle").value.trim()
         });
         render();
@@ -767,8 +805,11 @@
     $("btnSaveSettings").onclick = async () => {
       try {
         state = await api("/api/settings", "POST", {
+          judgeMode: $("fJudgeMode").value,
           deepseekApiKey: $("fApiKey").value.trim(),
           deepseekModel: $("fModel").value.trim(),
+          agyModel: $("fAgyModel").value.trim(),
+          agyEffort: $("fAgyEffort").value,
           dailyCapMin: Number($("fCapMin").value),
           dailyCapMax: Number($("fCapMax").value),
           delayMinSec: Number($("fMin").value),

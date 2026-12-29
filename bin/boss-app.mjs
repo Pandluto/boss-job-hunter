@@ -92,6 +92,11 @@ export function createAppServer({ rootDir = ROOT, dataDir = path.join(ROOT, "dat
           nodeVersion: env.nodeVersion,
           egoAvailable: env.egoAvailable,
           egoVersion: env.egoVersion,
+          agyAvailable: env.agyAvailable,
+          agyVersion: env.agyVersion,
+          judgeMode: env.judgeMode,
+          agyModel: env.agyModel,
+          agyEffort: env.agyEffort,
           secret: env.secret
         },
         stats: env.stats,
@@ -201,7 +206,7 @@ export function createAppServer({ rootDir = ROOT, dataDir = path.join(ROOT, "dat
           saveLocalDeepSeekKey(dataDir, "");
         }
         const patch = {};
-        for (const k of ["dailyCapMin", "dailyCapMax", "delayMinSec", "delayMaxSec", "deepseekModel"]) {
+        for (const k of ["dailyCapMin", "dailyCapMax", "delayMinSec", "delayMaxSec", "maxPerCompany", "judgeMode", "agyModel", "agyEffort", "deepseekModel"]) {
           if (body[k] !== undefined && body[k] !== "") patch[k] = body[k];
         }
         if (Object.keys(patch).length) {
